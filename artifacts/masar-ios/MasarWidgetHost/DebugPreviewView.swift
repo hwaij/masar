@@ -16,11 +16,16 @@ struct DebugPreviewView: View {
     @State private var loading = true
     @State private var errorMessage: String?
     @State private var lastUpdated = Date()
+    @State private var showPaywall = false
 
     var body: some View {
         VStack(spacing: 16) {
             Text("معاينة Widget التغذية")
                 .font(.headline)
+
+            Button("الاشتراك") { showPaywall = true }
+                .buttonStyle(.bordered)
+                .sheet(isPresented: $showPaywall) { PaywallView() }
 
             if loading {
                 ProgressView()

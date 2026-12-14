@@ -20,6 +20,14 @@ targets:
       - path: MasarWidgetHost
         excludes:
           - "**/*.entitlements"
+      # خلل حقيقي وُجد عبر CI حقيقي: DebugPreviewView.swift (داخل هذا
+      # المجلد) يستخدم NutritionSummaryView منذ إنشائه - نفس الواجهة
+      # المستخدَمة فعلياً بالـWidget، قصداً لا نسخة موازية (راجع تعليق أعلى
+      # NutritionSummaryView.swift نفسه) - لكنها لم تُضَف قط لمصادر هذا
+      # الهدف، فكان البناء يفشل دائماً (cannot find 'NutritionSummaryView'
+      # in scope)؛ لم يُكتشَف من قبل لأن هذا أول تشغيلة CI ناجحة فعلياً
+      # لهذا المشروع.
+      - path: MasarNutritionWidget/NutritionSummaryView.swift
     info:
       path: MasarWidgetHost/Info.plist
       properties:

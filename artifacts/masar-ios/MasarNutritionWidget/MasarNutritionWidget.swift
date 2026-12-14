@@ -82,8 +82,18 @@ struct MasarNutritionWidget: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: NutritionProvider()) { entry in
-            MasarNutritionWidgetView(entry: entry)
-                .containerBackground(.fill.tertiary, for: .widget)
+            // containerBackground متاحة من iOS 17 فقط - الهدف الأدنى لهذا
+            // المشروع iOS 16 (project.yml)، فنحتاج مساراً بديلاً لما قبل 17
+            // حتى يُصرَّف ويعمل على كلا الإصدارين (توصية أبل الرسمية لهذه
+            // الحالة بالضبط).
+            if #available(iOS 17.0, *) {
+                MasarNutritionWidgetView(entry: entry)
+                    .containerBackground(.fill.tertiary, for: .widget)
+            } else {
+                MasarNutritionWidgetView(entry: entry)
+                    .padding()
+                    .background()
+            }
         }
         .configurationDisplayName("تغذية مسار")
         .description("سعرات وماكروز وماء اليوم من حسابك في مسار.")

@@ -108,6 +108,73 @@ jobs:
           path: artifacts/masar-ios/ci-screenshot.png
           if-no-files-found: error
 
+  # يبني .ipa غير موقَّع (بلا حساب مطوّر مدفوع) يصلح لتثبيته على آيفون حقيقي
+  # عبر Sideloadly/AltStore (توقيع مجاني بـApple ID عادي على جهاز المستخدم،
+  # يحتاج تجديداً كل 7 أيام - قيد أبل على الحسابات المجانية، لا بديل تقني
+  # له بلا حساب مطوّر مدفوع). هذا بديل تماماً عن App Store/TestFlight
+  # اللذين يحتاجان حساب مطوّر مدفوع غير متوفر حالياً.
+  build-ipa-for-sideload:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Write Secrets.swift from GitHub Secrets
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error::SUPABASE_URL/SUPABASE_ANON_KEY repo secrets are not set."
+            exit 1
+          fi
+          cat > artifacts/masar-ios/MasarWidgetHost/Secrets.swift <<EOF
+          enum Secrets {
+              static let supabaseURL = "$SUPABASE_URL"
+              static let supabaseAnonKey = "$SUPABASE_ANON_KEY"
+          }
+          EOF
+
+      - name: Generate Xcode project
+        working-directory: artifacts/masar-ios
+        run: xcodegen generate
+
+      - name: Build unsigned app for a real iOS device
+        working-directory: artifacts/masar-ios
+        run: |
+          xcodebuild build \
+            -project MasarWidgetHost.xcodeproj \
+            -scheme MasarWidgetHost \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build-ipa \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            DEVELOPMENT_TEAM=""
+
+      - name: Package .ipa (Payload/MasarWidgetHost.app)
+        working-directory: artifacts/masar-ios
+        run: |
+          APP_PATH=$(find build-ipa/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n1)
+          if [ -z "$APP_PATH" ]; then
+            echo "::error::No .app produced by the build."
+            exit 1
+          fi
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r MasarWidgetHost.ipa Payload
+
+      - name: Upload .ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: MasarWidgetHost-unsigned-ipa
+          path: artifacts/masar-ios/MasarWidgetHost.ipa
+          if-no-files-found: error
+
   # إثبات تصريف فقط (بلا تثبيت/لقطة شاشة) لتطبيق ساعة أبل المستقل - بناء
   # فعلي لهدف watchOS على macOS runner حقيقي، نفس مبدأ الإثبات أعلاه تماماً
   # لكن بلا تعقيد إقران محاكي ساعة بمحاكي آيفون (غير لازم لمجرّد تأكيد أن

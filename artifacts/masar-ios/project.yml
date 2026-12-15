@@ -3,6 +3,7 @@ options:
   bundleIdPrefix: com.masar.app
   deploymentTarget:
     iOS: "16.0"
+    watchOS: "9.0"
   createIntermediateGroups: true
 settings:
   base:
@@ -78,12 +79,51 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.masar.app.NutritionWidget
         SKIP_INSTALL: "NO"
 
+  # تطبيق ساعة أبل المستقل - يسجّل دخول بحسابه الخاص مباشرة (لا مزامنة
+  # WatchConnectivity مع الآيفون بهذه المرحلة الأولى - أبسط وأقل عرضة للخطأ،
+  # راجع تعليق MasarWatchAppApp.swift)، ويعيد استخدام نفس خدمات Foundation
+  # البحتة (SupabaseClient/NutritionSummary) ونفس واجهة العرض
+  # (NutritionSummaryView) من المضيف/الـWidget حرفياً - لا نسخة موازية.
+  MasarWatchApp:
+    type: application
+    platform: watchOS
+    sources:
+      - path: MasarWatchApp
+        excludes:
+          - "**/*.entitlements"
+      - path: MasarNutritionWidget/NutritionSummaryView.swift
+      - path: MasarWidgetHost/Services/NutritionSummary.swift
+      - path: MasarWidgetHost/Services/SupabaseClient.swift
+      - path: MasarWidgetHost/Secrets.swift
+        optional: true
+    info:
+      path: MasarWatchApp/Info.plist
+      properties:
+        CFBundleDisplayName: "مسارك"
+        WKRunsIndependentlyOfCompanionApp: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.masar.app.watch
+        TARGETED_DEVICE_FAMILY: "4"
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: "NO"
+
 schemes:
   MasarWidgetHost:
     build:
       targets:
         MasarWidgetHost: all
         MasarNutritionWidgetExtension: all
+    run:
+      config: Debug
+    archive:
+      config: Release
+
+  MasarWatchApp:
+    build:
+      targets:
+        MasarWatchApp: all
     run:
       config: Debug
     archive:

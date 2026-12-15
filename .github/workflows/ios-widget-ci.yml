@@ -107,3 +107,46 @@ jobs:
           name: nutrition-widget-screenshot
           path: artifacts/masar-ios/ci-screenshot.png
           if-no-files-found: error
+
+  # إثبات تصريف فقط (بلا تثبيت/لقطة شاشة) لتطبيق ساعة أبل المستقل - بناء
+  # فعلي لهدف watchOS على macOS runner حقيقي، نفس مبدأ الإثبات أعلاه تماماً
+  # لكن بلا تعقيد إقران محاكي ساعة بمحاكي آيفون (غير لازم لمجرّد تأكيد أن
+  # الكود يُصرَّف بلا أخطاء - أول خطوة حقيقية، لا الخطوة الأخيرة).
+  build-watch-app:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Write Secrets.swift from GitHub Secrets
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error::SUPABASE_URL/SUPABASE_ANON_KEY repo secrets are not set."
+            exit 1
+          fi
+          cat > artifacts/masar-ios/MasarWidgetHost/Secrets.swift <<EOF
+          enum Secrets {
+              static let supabaseURL = "$SUPABASE_URL"
+              static let supabaseAnonKey = "$SUPABASE_ANON_KEY"
+          }
+          EOF
+
+      - name: Generate Xcode project
+        working-directory: artifacts/masar-ios
+        run: xcodegen generate
+
+      - name: Build watch app for Simulator (compile-only proof)
+        working-directory: artifacts/masar-ios
+        run: |
+          xcodebuild build \
+            -project MasarWidgetHost.xcodeproj \
+            -scheme MasarWatchApp \
+            -configuration Debug \
+            -destination "generic/platform=watchOS Simulator" \
+            -derivedDataPath build-watch \
+            CODE_SIGNING_ALLOWED=NO

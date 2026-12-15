@@ -29,6 +29,7 @@ struct WatchSummaryView: View {
     @State private var loading = true
     @State private var errorMessage: String?
     @State private var lastUpdated = Date()
+    @State private var caloriesBurned: Double = 0
 
     var body: some View {
         ScrollView {
@@ -41,7 +42,7 @@ struct WatchSummaryView: View {
                         .foregroundStyle(.red)
                         .multilineTextAlignment(.center)
                 } else if let summary {
-                    NutritionSummaryView(summary: summary, waterCups: waterCups, waterGoal: waterGoal, lastUpdated: lastUpdated)
+                    NutritionSummaryView(summary: summary, waterCups: waterCups, waterGoal: waterGoal, lastUpdated: lastUpdated, caloriesBurned: caloriesBurned)
                 }
 
                 Button("تحديث") { Task { await load() } }
@@ -80,5 +81,17 @@ struct WatchSummaryView: View {
             errorMessage = "تعذّر تحميل البيانات: \(error.localizedDescription)"
         }
         loading = false
+
+        // نفس مبدأ DebugPreviewView: HealthKit اختياري، فشله لا يمنع عرض
+        // التغذية - الساعة هي المصدر الأهم فعلياً لبيانات الحركة (نفسها
+        // تجمع نشاط المستخدم مباشرة، لا حاجة لجهاز iPhone مقترن).
+        if HealthKitService.isAvailable {
+            do {
+                try await HealthKitService.requestAuthorization()
+                caloriesBurned = try await HealthKitService.fetchTodayActiveEnergyBurned()
+            } catch {
+                caloriesBurned = 0
+            }
+        }
     }
 }

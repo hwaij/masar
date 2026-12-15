@@ -17,6 +17,7 @@ struct DebugPreviewView: View {
     @State private var errorMessage: String?
     @State private var lastUpdated = Date()
     @State private var showPaywall = false
+    @State private var caloriesBurned: Double = 0
 
     var body: some View {
         VStack(spacing: 16) {
@@ -35,7 +36,7 @@ struct DebugPreviewView: View {
                     .foregroundStyle(.red)
                     .multilineTextAlignment(.center)
             } else if let summary {
-                NutritionSummaryView(summary: summary, waterCups: waterCups, waterGoal: waterGoal, lastUpdated: lastUpdated)
+                NutritionSummaryView(summary: summary, waterCups: waterCups, waterGoal: waterGoal, lastUpdated: lastUpdated, caloriesBurned: caloriesBurned)
                     .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16))
                     .padding(.horizontal)
             }
@@ -74,5 +75,16 @@ struct DebugPreviewView: View {
             errorMessage = "تعذّر تحميل البيانات: \(error.localizedDescription)"
         }
         loading = false
+
+        // HealthKit اختياري تماماً - فشله (رفض إذن، أو جهاز بلا صحة) لا يمنع
+        // عرض التغذية، فقط يُبقي caloriesBurned صفراً (لا تغيير بالعرض).
+        if HealthKitService.isAvailable {
+            do {
+                try await HealthKitService.requestAuthorization()
+                caloriesBurned = try await HealthKitService.fetchTodayActiveEnergyBurned()
+            } catch {
+                caloriesBurned = 0
+            }
+        }
     }
 }

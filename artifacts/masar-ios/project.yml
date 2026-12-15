@@ -29,6 +29,7 @@ targets:
       # in scope)؛ لم يُكتشَف من قبل لأن هذا أول تشغيلة CI ناجحة فعلياً
       # لهذا المشروع.
       - path: MasarNutritionWidget/NutritionSummaryView.swift
+      - path: MasarWidgetHost/Services/HealthKitService.swift
     info:
       path: MasarWidgetHost/Info.plist
       properties:
@@ -36,11 +37,13 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
+        NSHealthShareUsageDescription: "نقرأ سعرات الحركة المحروقة من تطبيق الصحة لإضافتها لرصيد سعراتك المتبقي اليوم."
     entitlements:
       path: MasarWidgetHost/MasarWidgetHost.entitlements
       properties:
         com.apple.security.application-groups:
           - group.com.masar.app.shared
+        com.apple.developer.healthkit: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.masar.app
@@ -94,6 +97,7 @@ targets:
       - path: MasarNutritionWidget/NutritionSummaryView.swift
       - path: MasarWidgetHost/Services/NutritionSummary.swift
       - path: MasarWidgetHost/Services/SupabaseClient.swift
+      - path: MasarWidgetHost/Services/HealthKitService.swift
       - path: MasarWidgetHost/Secrets.swift
         optional: true
     info:
@@ -103,6 +107,11 @@ targets:
         WKRunsIndependentlyOfCompanionApp: true
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
+        NSHealthShareUsageDescription: "نقرأ سعرات الحركة المحروقة من ساعتك لإضافتها لرصيد سعراتك المتبقي اليوم."
+    entitlements:
+      path: MasarWatchApp/MasarWatchApp.entitlements
+      properties:
+        com.apple.developer.healthkit: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.masar.app.watch

@@ -9,6 +9,7 @@ struct NutritionSummaryView: View {
     let waterCups: Int
     let waterGoal: Int?
     let lastUpdated: Date
+    var caloriesBurned: Double = 0
 
     private static let numberFormatter: NumberFormatter = {
         let f = NumberFormatter()
@@ -40,18 +41,29 @@ struct NutritionSummaryView: View {
                         + Text(" / \(fmt(summary.calorieGoal)) سعرة").font(.subheadline))
                 }
                 if let remaining = summary.caloriesRemaining {
+                    // إضافة سعرات الحركة المحروقة (HealthKit) لرصيد السعرات المتبقي -
+                    // "حرقت رياضة = تقدر تاكل أكثر اليوم".
+                    let adjustedRemaining = remaining + caloriesBurned
                     HStack {
                         Spacer()
-                        Text(remaining >= 0 ? "تبقّى لك \(fmt(remaining)) سعرة اليوم" : "تجاوزت الهدف بـ\(fmt(-remaining)) سعرة")
+                        Text(adjustedRemaining >= 0 ? "تبقّى لك \(fmt(adjustedRemaining)) سعرة اليوم" : "تجاوزت الهدف بـ\(fmt(-adjustedRemaining)) سعرة")
                             .font(.caption)
                             .foregroundStyle(.secondary)
+                    }
+                    if caloriesBurned > 0 {
+                        HStack {
+                            Spacer()
+                            Text("🔥 حرقت \(fmt(caloriesBurned)) سعرة بالرياضة اليوم (أُضيفت لرصيدك)")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
                     }
                 }
 
                 HStack(spacing: 14) {
-                    macroChip(label: "بروتين", value: summary.proteinConsumed, goal: summary.proteinGoal)
-                    macroChip(label: "كارب", value: summary.carbsConsumed, goal: summary.carbsGoal)
-                    macroChip(label: "دهون", value: summary.fatConsumed, goal: summary.fatGoal)
+                    macroChip(label: "بروتين متبقي", remaining: summary.proteinRemaining)
+                    macroChip(label: "كارب متبقي", remaining: summary.carbsRemaining)
+                    macroChip(label: "دهون متبقية", remaining: summary.fatRemaining)
                 }
             }
 
@@ -75,9 +87,9 @@ struct NutritionSummaryView: View {
     }
 
     @ViewBuilder
-    private func macroChip(label: String, value: Double, goal: Double?) -> some View {
+    private func macroChip(label: String, remaining: Double?) -> some View {
         VStack {
-            Text(goal != nil ? "\(fmt(value))/\(fmt(goal))غ" : "\(fmt(value))غ")
+            Text(remaining != nil ? "\(fmt(remaining))غ" : "—")
                 .font(.caption)
                 .bold()
             Text(label)

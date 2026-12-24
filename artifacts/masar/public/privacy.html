@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سياسة الخصوصية · مسارك</title>
+<meta name="description" content="شنو يجمع تطبيق مسارك من بيانات، ومنو يشوفها، وشلون تحذفها.">
+<link rel="icon" href="/favicon.svg">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0A0A0B; color: #E8E6E1; font: 16px/1.85 -apple-system, "Segoe UI", Tahoma, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: calc(32px + env(safe-area-inset-top)) 20px calc(64px + env(safe-area-inset-bottom)); }
+  h1 { font-size: 28px; line-height: 1.3; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 32px 0 8px; color: #C9A24B; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-inline-start: 22px; }
+  li { margin-bottom: 6px; }
+  a { color: #C9A24B; }
+  .meta { color: #9A968F; font-size: 14px; }
+  section + section { margin-top: 56px; padding-top: 40px; border-top: 1px solid #2A2A2E; }
+</style>
+</head>
+<body>
+<main>
+<section>
+  <h1>سياسة الخصوصية</h1>
+  <p class="meta">تطبيق مسارك · آخر تحديث 24 ديسمبر 2026 · <a href="#en" lang="en">English</a></p>
+  <p>هذي الصفحة تشرح شنو يحفظ مسارك من بياناتك، وليش، ومنو يقدر يشوفها، وشلون تحذفها. ما نبيع بياناتك، وما عندنا إعلانات.</p>
+
+  <h2>البيانات اللي نحفظها</h2>
+  <ul>
+    <li><b>الحساب:</b> الإيميل، والاسم، وصورة الحساب إذا دخلت بقوقل. بعض الحسابات القديمة فيها رقم جامعي أدخله صاحب الحساب، والتطبيق ما عاد يطلبه.</li>
+    <li><b>العبادات:</b> الصلوات والأذكار والقرآن اللي تسجّلها، والمحافظة اللي تختارها لمواقيت الصلاة. ما نطلب موقعك الجغرافي.</li>
+    <li><b>الصحة:</b> الطول والوزن والعمر والجنس والحالات الصحية إذا كتبتها، والأكل والماء والنوم والخطوات والتمارين والمزاج.</li>
+    <li><b>التنظيم والفلوس:</b> المهام والأهداف وجلسات التركيز، والمصاريف والفواتير اللي تكتبها بالخزنة.</li>
+    <li><b>المحادثات:</b> رسائلك مع المساعد الذكي.</li>
+    <li><b>الإشعارات:</b> عنوان جهازك للإشعارات، إذا فعّلتها.</li>
+  </ul>
+  <p>نستخدمها عشان يشتغل التطبيق: نعرض لك تقدمك، ونحسب احتياجك، ونرسل التذكيرات اللي تختارها.</p>
+
+  <h2>المساعد الذكي</h2>
+  <p>الميزات الذكية تشتغل بخدمة Gemini من قوقل. لما تستخدمها، ينرسل لقوقل سؤالك وملخص من بياناتك اللي يحتاجها الرد، وممكن يشمل الأكل والصحة والمزاج والصلاة والمهام والمصاريف. وإذا صوّرت وجبة أو منتج للتحليل، تنرسل الصورة بعد.</p>
+  <p>قوقل تتعامل مع هذي البيانات حسب <a href="https://ai.google.dev/gemini-api/terms">شروط خدمتها</a>، وممكن تستخدمها لتحسين خدماتها ويراجعها أشخاص يشتغلون عندها. إذا ما تبي بياناتك تنرسل، لا تستخدم الميزات الذكية. ردود المساعد معلومات عامة، مو استشارة طبية.</p>
+
+  <h2>منو يقدر يشوف بياناتك</h2>
+  <ul>
+    <li><b>إنت:</b> كل حساب يشوف بياناته الخاصة فيه.</li>
+    <li><b>إدارة مسارك:</b> تقدر توصل للبيانات المحفوظة لتشغيل التطبيق وحل المشاكل، وعندها تقارير عن تسجيل الأكل.</li>
+    <li><b>أعضاء مجموعتك:</b> إذا دخلت مجموعة دراسة، يشوفون اسمك ودقايق دراستك وإذا خلّصت تمرينك.</li>
+    <li><b>كل المستخدمين:</b> المنتجات الغذائية اللي تضيفها وصورها تظهر لغيرك، فلا تصوّر فيها شي خاص.</li>
+  </ul>
+
+  <h2>الخدمات اللي نعتمد عليها</h2>
+  <ul>
+    <li>Supabase لحفظ البيانات وتسجيل الدخول، وNetlify لتشغيل التطبيق.</li>
+    <li>قوقل لتسجيل الدخول والميزات الذكية والخطوط.</li>
+    <li>Open Food Facts وقاعدة وزارة الزراعة الأمريكية (USDA) للبحث عن الأكل. ينرسل لهم اسم الصنف أو الباركود.</li>
+    <li>خدمة الإشعارات وخدمة التعرف على الصوت في جهازك أو متصفحك، إذا استخدمتهم.</li>
+  </ul>
+
+  <h2>حذف بياناتك</h2>
+  <p>من داخل التطبيق: افتح <b>الإعدادات</b>، انزل لآخر الصفحة، واضغط <b>حذف الحساب</b>. ينحذف حسابك وكل بياناته فوراً وما ترجع. إذا كنت منشئ مجموعة فيها أعضاء غيرك، تنتقل لأقدم عضو فيها.</p>
+  <p>نحتفظ بس بقائمة الحسابات المحظورة لمنع إساءة الاستخدام. وغير هذا، تبقى بياناتك محفوظة طول ما حسابك موجود.</p>
+
+  <h2>التواصل</h2>
+  <p>لأي سؤال أو طلب عن بياناتك راسلنا على إنستغرام: <a href="https://www.instagram.com/hjmasar" dir="ltr">@hjmasar</a>. إذا غيّرنا هذي السياسة، نحدّث التاريخ فوق.</p>
+</section>
+
+<section id="en" lang="en" dir="ltr">
+  <h1>Privacy policy</h1>
+  <p class="meta">Masarak app · Last updated 24 December 2026</p>
+  <p>This page explains what Masarak stores, why, who can see it and how to delete it. We don't sell your data and we don't show ads.</p>
+
+  <h2>What we store</h2>
+  <ul>
+    <li><b>Account:</b> your email, name, and profile picture if you sign in with Google. Some older accounts hold a university ID that the person entered; the app no longer asks for it.</li>
+    <li><b>Worship:</b> the prayers, adhkar and Quran progress you log, and the governorate you pick for prayer times. We don't ask for your location.</li>
+    <li><b>Health:</b> height, weight, age, gender and any health conditions you enter, plus food, water, sleep, steps, workouts and mood.</li>
+    <li><b>Planning and money:</b> tasks, goals, focus sessions, and the expenses and bills you enter in the vault.</li>
+    <li><b>Chats:</b> your messages with the AI assistant.</li>
+    <li><b>Notifications:</b> your device's notification address, if you turn them on.</li>
+  </ul>
+  <p>We use this to run the app: to show your progress, calculate your needs and send the reminders you choose.</p>
+
+  <h2>AI assistant</h2>
+  <p>AI features run on Google's Gemini. When you use them, your question and a summary of the data the reply needs are sent to Google. This can include food, health, mood, prayer, tasks and spending. If you photograph a meal or product for analysis, the photo is sent too.</p>
+  <p>Google handles this data under <a href="https://ai.google.dev/gemini-api/terms">its terms</a>, and may use it to improve its services, including review by people who work for it. If you don't want your data sent, don't use the AI features. The assistant gives general information, not medical advice.</p>
+
+  <h2>Who can see your data</h2>
+  <ul>
+    <li><b>You:</b> each account sees its own private data.</li>
+    <li><b>Masarak's administrator:</b> can access stored data to run the app and fix problems, and has reports on food logging.</li>
+    <li><b>Your group members:</b> if you join a study group, they see your name, study minutes and whether you finished your workout.</li>
+    <li><b>All users:</b> food products you add, and their photos, are visible to others, so keep private things out of them.</li>
+  </ul>
+
+  <h2>Services we rely on</h2>
+  <ul>
+    <li>Supabase for data storage and sign-in, and Netlify to run the app.</li>
+    <li>Google for sign-in, AI features and fonts.</li>
+    <li>Open Food Facts and the US Department of Agriculture (USDA) for food search. They receive the food name or barcode.</li>
+    <li>Your device or browser's notification and speech recognition services, if you use them.</li>
+  </ul>
+
+  <h2>Deleting your data</h2>
+  <p>In the app, open <b>Settings</b>, scroll to the bottom and tap <b>Delete account</b>. Your account and all its data are deleted right away and can't be restored. If you created a group with other members, it passes to its longest-standing member.</p>
+  <p>We only keep the list of banned accounts, to prevent abuse. Otherwise your data is kept for as long as your account exists.</p>
+
+  <h2>Contact</h2>
+  <p>For any question or request about your data, message us on Instagram: <a href="https://www.instagram.com/hjmasar">@hjmasar</a>. If this policy changes, we update the date above.</p>
+</section>
+</main>
+</body>
+</html>

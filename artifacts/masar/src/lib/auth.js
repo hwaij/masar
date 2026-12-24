@@ -92,6 +92,26 @@ export async function signOut() {
   try { await supabase.auth.signOut(); } catch {}
 }
 
+// يحذف الحساب وكل بياناته من الخادم (netlify/functions/delete-account.js)،
+// ثم ينظّف نسخة هذا الجهاز. يرمي خطأ إن لم يؤكد الخادم الحذف.
+export async function deleteAccount(userId) {
+  if (!hasSupabase) throw new Error("no-supabase");
+  const { data } = await supabase.auth.getSession();
+  const accessToken = data?.session?.access_token;
+  if (!accessToken) throw new Error("not-signed-in");
+  const res = await fetch("/.netlify/functions/delete-account", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok || !body.deleted) throw new Error(`delete-account: HTTP ${res.status}`);
+  try {
+    Object.keys(localStorage)
+      .filter((key) => key.endsWith(`::${userId}`))
+      .forEach((key) => localStorage.removeItem(key));
+  } catch {}
+}
+
 export function userFromSession(session) {
   if (!session?.user) return null;
   const u = session.user;

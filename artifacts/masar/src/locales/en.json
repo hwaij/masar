@@ -2083,5 +2083,19 @@
       "noTipShown": "No tip is shown today yet.",
       "pageReadUnavailable": "Reading this section aloud isn't available yet."
     }
+  },
+  "privacy": {
+    "link": "Privacy policy"
+  },
+  "deleteAccount": {
+    "title": "Delete account",
+    "warning": "This deletes your account and all your Masarak data: prayers, tasks, nutrition, health, vault and chats. It is permanent and we can't bring it back.",
+    "typeToConfirm": "To confirm, type: {{word}}",
+    "confirmWord": "DELETE",
+    "cancel": "Cancel",
+    "submit": "Delete my account",
+    "deleting": "Deleting...",
+    "done": "Your account and all its data were deleted",
+    "failed": "The deletion didn't finish. Your account still exists, please try again."
   }
 }

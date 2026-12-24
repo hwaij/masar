@@ -37,7 +37,7 @@ import { sumNutritionEntries, waterGoalCups, MEAL_TYPES, analyzeMealPatterns, MI
 import { buildComprehensiveReport } from "../lib/comprehensiveReport";
 import { getDailyNutritionSummary } from "../lib/nutrition-plan";
 import { playSaveSound, playAchievementSound } from "../lib/sound";
-import { getSession, getCachedSessionUser, onAuthChange, signInWithGoogle, signInWithEmail, signUpWithEmail, signOut, userFromSession, hasAuth } from "../lib/auth";
+import { getSession, getCachedSessionUser, onAuthChange, signInWithGoogle, signInWithEmail, signUpWithEmail, signOut, deleteAccount, userFromSession, hasAuth } from "../lib/auth";
 import {
   todayKey, fmtHM, uid, diffMinutes, arabicDate, computeStreak, longestStreak, escapeHtml,
   COLOR_CHOICES, BADGES, analyze, parseJsonLoose,
@@ -1160,16 +1160,24 @@ export default function MasarApp() {
   const handleEmailSignUp = useCallback(async (email, password) => {
     return signUpWithEmail(email, password);
   }, []);
-  const handleSignOut = useCallback(async () => {
+  const leaveAccount = useCallback(async () => {
     await signOut();
     userIdRef.current = null;
     setOwner(null);
     setUser(null);
     setLoaded(false);
     await loadAll();
+  }, [loadAll]);
+  const handleSignOut = useCallback(async () => {
+    await leaveAccount();
     // "missing locale key" لهذا السطر: header.signedOutToast ("Signed out" / "تم تسجيل الخروج")
     showToast(i18n.language === "en" ? "Signed out" : "تم تسجيل الخروج");
-  }, [loadAll, showToast]);
+  }, [leaveAccount, showToast]);
+  const handleDeleteAccount = useCallback(async () => {
+    await deleteAccount(user.id);
+    await leaveAccount();
+    showToast(t("deleteAccount.done"));
+  }, [user, leaveAccount, showToast, t]);
 
   const dismissSplash = useCallback(() => {
     setShowSplash(false);
@@ -1268,7 +1276,7 @@ export default function MasarApp() {
         {view === "groups" && !isSub && (
           <div style={S.view}><UpsellCard icon={Users} title={i18n.language === "en" ? "Friend Challenges in Masarak Premium" : "تحديات الأصدقاء في مسارك الكامل"} message={i18n.language === "en" ? "Create a study group with your friends and compete on study hours and workout completion, with live updates between you." : "أنشئ جروب دراسة مع أصدقائك وتنافسوا بساعات الدراسة وإنجاز الرياضة، بتحديث لحظي بينكم."} /></div>
         )}
-        {view === "settings" && <SettingsView categories={categories} setCategories={setCategories} gamify={gamify} hasCloud={store.hasCloud} showToast={showToast} profile={profile} setProfile={setProfile} pointsLog={pointsLog} onStartTour={startTour} subscription={subscription} theme={theme} toggleTheme={toggleTheme} setThemeChoice={setThemeChoice} fontSize={fontSize} changeFontSize={changeFontSize} highContrast={highContrast} toggleHighContrast={toggleHighContrast} spacious={spacious} toggleSpacious={toggleSpacious} accessibilityMode={accessibilityMode} toggleAccessibilityMode={toggleAccessibilityMode} />}
+        {view === "settings" && <SettingsView categories={categories} setCategories={setCategories} gamify={gamify} hasCloud={store.hasCloud} showToast={showToast} profile={profile} setProfile={setProfile} pointsLog={pointsLog} onStartTour={startTour} subscription={subscription} theme={theme} toggleTheme={toggleTheme} setThemeChoice={setThemeChoice} fontSize={fontSize} changeFontSize={changeFontSize} highContrast={highContrast} toggleHighContrast={toggleHighContrast} spacious={spacious} toggleSpacious={toggleSpacious} accessibilityMode={accessibilityMode} toggleAccessibilityMode={toggleAccessibilityMode} user={user} onDeleteAccount={handleDeleteAccount} />}
       </div>
       </div>
       {toast && <div style={S.toast} className="toast-in" role="status" aria-live="polite">{toast}</div>}
@@ -1917,7 +1925,7 @@ function LandingPage({ onSignIn, onEmailSignIn, onEmailSignUp }) {
             <div style={{ flex: 1, height: 1, background: "rgba(255,255,255,0.08)" }} />
           </div>
           <EmailAuthForm onEmailSignIn={onEmailSignIn} onEmailSignUp={onEmailSignUp} />
-          <p style={{ marginTop: 14, fontSize: 12, color: "#4A4845" }}>{t("landing.privacyNote")}</p>
+          <p style={{ marginTop: 14, fontSize: 12, color: "#4A4845" }}>{t("landing.privacyNote")} · <a href="/privacy.html" target="_blank" rel="noopener noreferrer" style={{ color: "var(--muted2)" }}>{t("privacy.link")}</a></p>
         </motion.div>
 
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3, duration: 0.6 }}>
@@ -7000,7 +7008,7 @@ const THEME_OPTIONS = [
   { id: "system" },
 ];
 
-function SettingsView({ categories, setCategories, gamify, hasCloud, showToast, profile, setProfile, pointsLog, onStartTour, subscription, theme, toggleTheme, setThemeChoice, fontSize, changeFontSize, highContrast, toggleHighContrast, spacious, toggleSpacious, accessibilityMode, toggleAccessibilityMode }) {
+function SettingsView({ categories, setCategories, gamify, hasCloud, showToast, profile, setProfile, pointsLog, onStartTour, subscription, theme, toggleTheme, setThemeChoice, fontSize, changeFontSize, highContrast, toggleHighContrast, spacious, toggleSpacious, accessibilityMode, toggleAccessibilityMode, user, onDeleteAccount }) {
   const { t, i18n } = useTranslation();
   const isEn = i18n.language === "en";
   const isSub = isActiveSubscriber(subscription);
@@ -7255,6 +7263,69 @@ function SettingsView({ categories, setCategories, gamify, hasCloud, showToast, 
         </div>
       )}
       <RoadmapCard />
+      <a href="/privacy.html" target="_blank" rel="noopener noreferrer" style={{ ...S.exportBtn, marginTop: 16, textDecoration: "none" }}>
+        <BookOpen size={14} /> {t("privacy.link")}
+      </a>
+      {user && <DeleteAccountCard onDelete={onDeleteAccount} />}
+    </div>
+  );
+}
+
+// حذف نهائي لا رجعة فيه: يُطلب من المستخدم كتابة كلمة التأكيد قبل أن يعمل
+// الزر، فلا يكفي ضغط خاطئ واحد أو اثنان.
+function DeleteAccountCard({ onDelete }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState("");
+  const word = t("deleteAccount.confirmWord");
+  const confirmed = typed.trim().toLowerCase() === word.toLowerCase();
+
+  function close() {
+    setOpen(false);
+    setTyped("");
+    setError("");
+  }
+  async function submit() {
+    if (!confirmed || deleting) return;
+    setDeleting(true);
+    setError("");
+    try {
+      await onDelete();
+    } catch (e) {
+      console.error("[deleteAccount] failed:", e);
+      setError(t("deleteAccount.failed"));
+      setDeleting(false);
+    }
+  }
+
+  if (!open) {
+    return (
+      <button onClick={() => setOpen(true)} style={{ ...S.exportBtn, color: "#E05252", borderColor: "rgba(224,82,82,0.4)" }}>
+        <Trash2 size={14} /> {t("deleteAccount.title")}
+      </button>
+    );
+  }
+  return (
+    <div style={{ ...S.catEditorCard, borderColor: "rgba(224,82,82,0.4)" }}>
+      <div style={{ ...S.catEditorHeader, color: "#E05252" }}><Trash2 size={15} /><span>{t("deleteAccount.title")}</span></div>
+      <p style={S.profileHint}>{t("deleteAccount.warning")}</p>
+      <label htmlFor="delete-account-confirm" style={S.label}>{t("deleteAccount.typeToConfirm", { word })}</label>
+      <input
+        id="delete-account-confirm" value={typed} onChange={(e) => setTyped(e.target.value)} disabled={deleting}
+        placeholder={word} autoComplete="off" autoCapitalize="none" style={{ ...S.input, fontSize: 16 }}
+      />
+      {error && <p role="alert" style={{ ...S.profileHint, color: "#E05252", margin: "8px 0 0" }}>{error}</p>}
+      <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
+        <button onClick={close} disabled={deleting} style={{ ...S.exportBtn, flex: 1, marginBottom: 0 }}>{t("deleteAccount.cancel")}</button>
+        <button
+          onClick={submit} disabled={!confirmed || deleting}
+          style={{ ...S.exportBtn, flex: 1, marginBottom: 0, background: "#C43D3D", borderColor: "#C43D3D", color: "#fff", opacity: confirmed && !deleting ? 1 : 0.4 }}
+        >
+          {deleting ? <Loader2 size={14} className="spin" /> : null} {deleting ? t("deleteAccount.deleting") : t("deleteAccount.submit")}
+        </button>
+      </div>
     </div>
   );
 }

@@ -3159,3 +3159,14 @@ create trigger trg_enforce_nutrition_log_date_window
 -- (تحدث عادة خلال ثوانٍ، لكن قد تتأخر) - يضمن أن get_group_by_invite_code
 -- الجديدة معروفة لدى واجهة الـAPI فور تنفيذ هذا الملف مباشرة.
 notify pgrst, 'reload schema';
+
+-- إزالة سياسة masar_all القديمة المفتوحة (using true لدور anon) من كل جدول
+-- ما زالت عليه: السياسات تُجمَع بـ"أو"، فوجودها كان يُلغي أثر سياسات
+-- user_own أعلاه ويسمح لأي شخص بقراءة/تعديل/حذف بيانات كل المستخدمين.
+do $$
+declare t record;
+begin
+  for t in select tablename from pg_policies where schemaname = 'public' and policyname = 'masar_all' loop
+    execute format('drop policy masar_all on public.%I', t.tablename);
+  end loop;
+end $$;

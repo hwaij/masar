@@ -1405,7 +1405,7 @@ const JOURNEY_STAGES = [
       { view: "groups", target: '[data-tour="groups-create-card"]', requiresSub: true }, // 0
       { view: "assistant", target: '[data-tour="assistant-suggestion-0"]', requiresSub: true, requiresIdentity: true }, // 1
       { view: "achieve", target: '[data-tour="achieve-coach-card"]', requiresSub: true, requiresIdentity: true }, // 2
-      { view: "settings", target: '[data-tour="settings-identity-card"]', neverLast: true }, // 3: آخر خطوة بالرحلة كلها (نبذة/هوايات/تخصص انتقلت إلى "التخصيص"، الاسم والرقم الجامعي بقيا في "أنت")
+      { view: "settings", target: '[data-tour="settings-identity-card"]', neverLast: true }, // 3: آخر خطوة بالرحلة كلها (نبذة/هوايات/تخصص انتقلت إلى "التخصيص"، الاسم بقي في "أنت")
     ],
   },
 ];
@@ -7707,8 +7707,6 @@ function ProfileCard({ profile, setProfile, showToast }) {
       <p style={S.profileHint}>{isEn ? "This data makes Achieve's suggestions and analysis personal to you." : "هذه البيانات تجعل اقتراحات أنجز والتحليل مرتبطة بك شخصياً."}</p>
       <label style={S.label}>{isEn ? "Your name" : "اسمك"}</label>
       <input value={local.name || ""} onChange={(e) => change("name", e.target.value)} placeholder={isEn ? "e.g. Ahmed" : "مثال: أحمد"} style={S.input} />
-      <label style={S.label}>{isEn ? "University ID" : "الرقم الجامعي"}</label>
-      <input value={local.universityId || ""} onChange={(e) => change("universityId", e.target.value)} placeholder={isEn ? "e.g. 202012345" : "مثال: 202012345"} style={S.input} />
       {dirty && <button onClick={save} style={{ ...S.saveBtn, marginTop: 12 }}>{isEn ? "Save my identity" : "حفظ هويتي"}</button>}
     </div>
   );

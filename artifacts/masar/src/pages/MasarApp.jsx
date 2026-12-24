@@ -28,6 +28,8 @@ import { parseVoiceCommand, parseVoiceCommandSmart } from "../lib/voiceCommands"
 import { pickDailyTip, TIP_CATEGORY_LABELS, localDayKey, TIPS, FALLBACK_TIP } from "../lib/tips";
 import { pickDailyMoneyTip, MONEY_TIP_CATEGORY_LABELS } from "../lib/money-tips";
 import { isActiveSubscriber } from "../lib/subscription";
+import AiConsentDialog from "../components/AiConsentDialog";
+import { hasAiConsent, setAiConsent } from "../lib/aiConsent";
 import { requestNotificationPermission, disablePush, getNotificationStatus } from "../lib/push";
 import { supabase } from "../lib/supabase";
 import { ACTIVITY_LEVELS, HEALTH_CONDITIONS, NO_CONDITION, computeHealthMetrics } from "../lib/health";
@@ -1203,6 +1205,7 @@ export default function MasarApp() {
 
   return (
     <div style={S.app} className="masar-app">
+      <AiConsentDialog />
       {pendingAdminMessage && <AdminMessageOverlay message={pendingAdminMessage} onAcknowledge={acknowledgePendingAdminMessage} />}
       <Header view={view} setView={setView} gamify={gamify} stats={stats} hasCloud={store.hasCloud} user={user} onSignIn={handleSignIn} onSignOut={handleSignOut} subscription={subscription} theme={theme} toggleTheme={toggleTheme} customColorsEnabled={profile.customColorsEnabled} sectionColors={profile.sectionColors} onStartTour={startTour} isAdmin={isAdminUser} />
       <div className="masar-shell">
@@ -7266,9 +7269,23 @@ function SettingsView({ categories, setCategories, gamify, hasCloud, showToast, 
       <a href="/privacy.html" target="_blank" rel="noopener noreferrer" style={{ ...S.exportBtn, marginTop: 16, textDecoration: "none" }}>
         <BookOpen size={14} /> {t("privacy.link")}
       </a>
+      {user && <AiConsentSetting userId={user.id} showToast={showToast} />}
       {user && <DeleteAccountCard onDelete={onDeleteAccount} />}
     </div>
   );
+}
+
+// يظهر فقط لمن وافق سابقاً، ليسحب موافقته على إرسال بياناته للمساعد الذكي.
+function AiConsentSetting({ userId, showToast }) {
+  const { t } = useTranslation();
+  const [granted, setGranted] = useState(() => hasAiConsent(userId));
+  if (!granted) return null;
+  function withdraw() {
+    setAiConsent(userId, false);
+    setGranted(false);
+    showToast(t("aiConsent.withdrawn"));
+  }
+  return <button onClick={withdraw} style={S.exportBtn}><MessageCircle size={14} /> {t("aiConsent.withdraw")}</button>;
 }
 
 // حذف نهائي لا رجعة فيه: يُطلب من المستخدم كتابة كلمة التأكيد قبل أن يعمل

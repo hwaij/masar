@@ -325,9 +325,9 @@ export const DEFAULT_DAILY_TASKS = [
   { ar: "ادرس ساعة واحدة", en: "Study for one hour" },
 ];
 
-export async function analyze(prompt, maxTokens = 1000) {
+export async function analyze(prompt, maxTokens = 1000, options) {
   const { geminiAnalyze } = await import("./gemini.js");
-  return geminiAnalyze(prompt, maxTokens);
+  return geminiAnalyze(prompt, maxTokens, options);
 }
 
 export async function coachChat(messages, context, lang = "ar") {

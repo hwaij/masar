@@ -365,7 +365,7 @@ Reply with ONLY a JSON object, no markdown, no explanation, in exactly this shap
 
 Example for "ورق عنب" (stuffed grape leaves - a composite rice+leaves dish with no exact single USDA entry): {"term": "stuffed grape leaves", "approximate": true, "components": ["rice", "grape leaves"]}
 Example for "دجاج مشوي" (grilled chicken - a direct match exists): {"term": "grilled chicken", "approximate": false, "components": []}`;
-    const text = await analyze(prompt, 150);
+    const text = await analyze(prompt, 150, { askConsent: false });
     const parsed = parseJsonLoose(text);
     const resultTerm = String(parsed.term || "").trim();
     if (!resultTerm || resultTerm.length > 60) return null;

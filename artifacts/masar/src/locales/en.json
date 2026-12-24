@@ -126,6 +126,7 @@
       "connectionIssueTitle": "Connection problem",
       "connectionIssueBody": "We couldn't verify your account right now - most likely a temporary connection issue, not your session ending. Reload the page and you'll be right back in your account.",
       "retryReload": "Reload",
+      "CONSENT_DECLINED": "The AI assistant needs your consent first. Try again if you change your mind.",
       "RATE_LIMIT": "Too many requests right now — try again shortly.",
       "UNKNOWN": "Couldn't reach the AI assistant right now.",
       "saveFailed": "Couldn't save, please try again",
@@ -2097,5 +2098,14 @@
     "deleting": "Deleting...",
     "done": "Your account and all its data were deleted",
     "failed": "The deletion didn't finish. Your account still exists, please try again."
+  },
+  "aiConsent": {
+    "title": "Before you use the AI assistant",
+    "body": "The assistant runs on Google's Gemini. To answer you, your question and a summary of the data the reply needs are sent to it, such as food, health, mood, tasks and spending, plus any photos you choose to analyze.",
+    "google": "Google may use this data to improve its services, and people who work for it may review it. The rest of Masarak works without your consent.",
+    "agree": "I agree",
+    "decline": "Not now",
+    "withdraw": "Withdraw my AI assistant consent",
+    "withdrawn": "Consent withdrawn. Nothing will be sent to the assistant unless you agree again."
   }
 }

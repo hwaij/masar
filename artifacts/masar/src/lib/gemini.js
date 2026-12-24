@@ -62,6 +62,7 @@ export function coachSystem(lang) {
 }
 
 import { supabase, hasSupabase } from "./supabase";
+import { hasAiConsent, requestAiConsent } from "./aiConsent";
 
 const GEMINI_FUNCTION_URL = "/.netlify/functions/gemini";
 
@@ -69,25 +70,31 @@ const GEMINI_FUNCTION_URL = "/.netlify/functions/gemini";
 // fixed set of error codes, never a language-specific string — this file
 // has no access to `t()`/i18n, so translation of the message shown to the
 // user happens at the React call site via t(`common.errors.${code}`).
-// Codes: NOT_CONFIGURED | NOT_SIGNED_IN | NETWORK | RATE_LIMIT | UNKNOWN
+// Codes: NOT_CONFIGURED | NOT_SIGNED_IN | CONSENT_DECLINED | NETWORK | RATE_LIMIT | UNKNOWN
 function geminiError(code) {
   const err = new Error(code);
   err.code = code;
   return err;
 }
 
-async function callGemini(body) {
+// askConsent: false is for calls the user did not trigger directly — they run
+// only if consent was already given, and never open the consent dialog.
+async function callGemini(body, { askConsent = true } = {}) {
   // The Netlify function verifies this token server-side and checks the
   // caller's subscription before ever touching Gemini — so a subscriber
   // check here is only a fast, friendly UX shortcut, never the actual
   // security boundary (that lives entirely in the function itself).
   if (!hasSupabase) throw geminiError("NOT_CONFIGURED");
   let accessToken = null;
+  let userId = null;
   try {
     const { data } = await supabase.auth.getSession();
     accessToken = data?.session?.access_token || null;
+    userId = data?.session?.user?.id || null;
   } catch { /* handled by the missing-token check right below */ }
-  if (!accessToken) throw geminiError("NOT_SIGNED_IN");
+  if (!accessToken || !userId) throw geminiError("NOT_SIGNED_IN");
+  const consented = askConsent ? await requestAiConsent(userId) : hasAiConsent(userId);
+  if (!consented) throw geminiError("CONSENT_DECLINED");
 
   let res;
   try {
@@ -119,7 +126,7 @@ async function callGemini(body) {
   return data.text || "";
 }
 
-export async function geminiAnalyze(prompt, maxTokens = 1000) {
+export async function geminiAnalyze(prompt, maxTokens = 1000, options) {
   return callGemini({
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     // thinkingBudget: 0 disables the model's internal "thinking" pass.
@@ -133,7 +140,7 @@ export async function geminiAnalyze(prompt, maxTokens = 1000) {
       maxOutputTokens: Math.min(maxTokens, 4096),
       thinkingConfig: { thinkingBudget: 0 },
     },
-  });
+  }, options);
 }
 
 // استدعاء متعدد الوسائط (نص + صورة) - يُستخدم حالياً حصراً من
